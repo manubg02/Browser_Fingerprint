@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Secure Management</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+</head>
+<body>
+    <!-- One-time Registration Screen -->
+    <div id="setup-screen" class="auth-screen" style="display: none;">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>🔐 Admin Setup</h1>
+                <p>First-time setup for TFG Admin Panel</p>
+            </div>
+            <form id="setup-form" class="auth-form">
+                <div class="form-group">
+                    <label for="setup-username">Admin Username</label>
+                    <input type="text" id="setup-username" required minlength="3" maxlength="50" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="setup-password">Admin Password</label>
+                    <input type="password" id="setup-password" required minlength="8" autocomplete="new-password">
+                    <small>Minimum 8 characters</small>
+                </div>
+                <div class="form-group">
+                    <label for="setup-password-confirm">Confirm Password</label>
+                    <input type="password" id="setup-password-confirm" required minlength="8" autocomplete="new-password">
+                </div>
+                <button type="submit" class="auth-btn">Create Admin Account</button>
+                <div id="setup-error" class="auth-error" style="display: none;"></div>
+            </form>
+            <div class="auth-footer">
+                <p><strong>⚠️ Important:</strong> This setup only appears once. Store your credentials securely.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="auth-screen" style="display: none;">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>🔐 Admin Login</h1>
+                <p>TFG Privacy-First Fingerprinting System</p>
+            </div>
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="auth-btn">Sign In</button>
+                <div id="login-error" class="auth-error" style="display: none;"></div>
+            </form>
+            <div class="auth-footer">
+                <p>Secure access to database management and analytics</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="container" style="display: none;">
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>Admin Panel</h1>
+                    <p>Secure Database Management - Manuel Bona 2025</p>
+                </div>
+                <div class="header-actions">
+                    <div class="live-indicator">
+                        <span id="connection-status" class="status-dot disconnected"></span>
+                        <span>Live Updates</span>
+                    </div>
+                    <button id="logout-btn" class="btn btn-secondary">🚪 Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Enhanced Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat">
+                <span class="stat-number" id="user-count">0</span>
+                <span class="stat-label">Users</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number" id="fingerprint-count">0</span>
+                <span class="stat-label">Fingerprints</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number" id="extension-count">0</span>
+                <span class="stat-label">Extensions</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number" id="avg-extensions">0</span>
+                <span class="stat-label">Avg/User</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions">
+            <button id="refresh-btn" class="btn btn-primary">🔄 Refresh Data</button>
+            <button id="clear-all-btn" class="btn btn-danger">🗑️ Clear All Data</button>
+        </div>
+
+        <!-- Users Management Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>👥 User Management</h2>
+                <div class="section-tools">
+                    <input type="text" id="user-search" placeholder="Search users..." class="search-input">
+                    <select id="user-sort" class="sort-select">
+                        <option value="recent">Recently Active</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="most-fingerprints">Most Fingerprints</option>
+                        <option value="most-extensions">Most Extensions</option>
+                    </select>
+                </div>
+            </div>
+            <div id="users-container" class="data-container">
+                <div class="loading">Loading users...</div>
+            </div>
+        </div>
+
+        <!-- Fingerprints Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>🔍 Recent Fingerprints</h2>
+                <div class="section-tools">
+                    <select id="fingerprint-limit" class="sort-select">
+                        <option value="20">Last 20</option>
+                        <option value="50" selected>Last 50</option>
+                        <option value="100">Last 100</option>
+                    </select>
+                </div>
+            </div>
+            <div id="fingerprints-container" class="data-container">
+                <div class="loading">Loading fingerprints...</div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="section">
+            <h2>📊 System Information</h2>
+            <div id="system-info" class="info-grid">
+                <div class="info-card">
+                    <h3>Database Health</h3>
+                    <div id="db-health" class="health-status">Checking...</div>
+                </div>
+                <div class="info-card">
+                    <h3>Extension Storage</h3>
+                    <div id="ext-health" class="health-status">Checking...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3 id="modal-title">Confirm Action</h3>
+            <p id="modal-message">Are you sure you want to perform this action?</p>
+            <div class="modal-actions">
+                <button id="modal-confirm" class="btn btn-danger">Confirm</button>
+                <button id="modal-cancel" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+    <script src="admin.js"></script>
+</body>
+</html>

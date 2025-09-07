@@ -1,0 +1,126 @@
+{
+  "name": "tfg-fingerprinting-server",
+  "version": "5.0.0",
+  "description": "Privacy-First Express Server for TFG - 24 Techniques (SHA-256 hashing) optimized for Chrome",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "NODE_ENV=test jest --detectOpenHandles --forceExit",
+    "test:watch": "NODE_ENV=test jest --watch --detectOpenHandles",
+    "test:coverage": "NODE_ENV=test jest --coverage --detectOpenHandles --forceExit",
+    "test:unit": "NODE_ENV=test jest tests/unit --detectOpenHandles --forceExit",
+    "test:integration": "NODE_ENV=test jest tests/integration --detectOpenHandles --forceExit",
+    "setup": "npm install",
+    "reset": "rm -rf data/*.db && echo '🗄️ Cleaning database'",
+    "check": "node -e \"console.log('🔍 Verifying server');\"",
+    "db:backup": "mkdir -p backups && cp data/*.db backups/ 2>/dev/null && echo '💾 Database backup created' || echo '📝 No database to backup yet'",
+    "health": "node -e \"fetch('http://localhost:3000/health').then(r=>r.json()).then(d=>console.log('❤️ Health:', JSON.stringify(d, null, 2))).catch(e=>console.log('❌ Server not running'))\"",
+    "stats": "node -e \"fetch('http://localhost:3000/api/fingerprint/stats').then(r=>r.json()).then(d=>console.log('📊 Stats:', JSON.stringify(d.data, null, 2))).catch(e=>console.log('❌ Server not running'))\""
+  },
+  "keywords": [
+    "fingerprinting",
+    "privacy-first",
+    "chrome",
+    "user-agent",
+    "tracking",
+    "canvas",
+    "webgl",
+    "hardware-detection",
+    "sqlite",
+    "express",
+    "tfg",
+    "academic-research",
+    "10-techniques",
+    "sha256-hashing",
+    "cookieless"
+  ],
+  "author": "Manuel Bona",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manubg02/tfg.git"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "sqlite3": "^5.1.6"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "jest": "^30.1.1",
+    "nodemon": "^3.0.2",
+    "supertest": "^7.1.4"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "config": {
+    "port": 3000,
+    "database": "data/fingerprints.db",
+    "privacy": {
+      "mode": "hashes-only",
+      "algorithm": "SHA-256",
+      "raw_data_stored": false
+    },
+    "techniques": {
+      "basic": 4,
+      "hardware": 4,
+      "rendering": 2,
+      "total": 10
+    },
+    "cors": {
+      "development": true,
+      "origins": [
+        "localhost:3001",
+        "localhost:3002",
+        "localhost:5173"
+      ]
+    }
+  },
+  "nodemonConfig": {
+    "watch": [
+      "*.js",
+      "routes/*.js"
+    ],
+    "ext": "js,json",
+    "ignore": [
+      "data/",
+      "backups/",
+      "node_modules/"
+    ],
+    "env": {
+      "NODE_ENV": "development"
+    }
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "*.js",
+      "routes/*.js",
+      "database/*.js",
+      "!coverage/**",
+      "!node_modules/**",
+      "!tests/**"
+    ],
+    "coverageDirectory": "coverage",
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/setup.js"
+    ],
+    "testTimeout": 10000,
+    "globalTeardown": "<rootDir>/tests/teardown.js"
+  }
+}

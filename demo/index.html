@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy-First Fingerprinting Demo - TFG Manuel Bona</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🔒 Privacy-First Fingerprinting Demo</h1>
+            <p class="subtitle">Academic Research Project - TFG Manuel Bona 2025</p>
+            <div class="version-info">
+                <span class="version">v5.7.0</span>
+                <span class="privacy-badge">🛡️ Privacy-First</span>
+                <span class="chrome-badge">🌐 Chrome Optimized</span>
+                <span class="techniques-badge">🔧 24 Techniques</span>
+            </div>
+        </header>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div id="status" class="status info">Ready to generate fingerprint</div>
+            <div class="connection-status">
+                <span id="server-status" class="server-status unknown">🔄 Checking server...</span>
+                <button id="accept-certs-btn" class="btn-cert" style="display: none;" title="Click to accept SSL certificates">
+                    🔒 Accept SSL Certificates
+                </button>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="button-group">
+                <button id="generate-fingerprint" class="btn btn-primary">
+                    🚀 Generate Fingerprint
+                </button>
+            </div>
+            
+            <div class="button-group">
+                <button id="clear-results" class="btn btn-warning">
+                    🗑️ Clear Results
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Techniques Display -->
+            <div class="section techniques-section" id="techniques-display" style="display: none;">
+                <h2>📋 Raw Technique Data (24 Techniques)</h2>
+                <div class="techniques-grid">
+                    <!-- Basic Techniques -->
+                    <div class="technique-category">
+                        <h3>🔤 Basic Techniques (4/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="user-agent-card">
+                                <h4>🌐 User Agent</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Navegador:</span>
+                                        <span class="value" id="ua-browser">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Versión:</span>
+                                        <span class="value" id="ua-version">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">OS:</span>
+                                        <span class="value" id="ua-os">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="platform-card">
+                                <h4>💻 Platform</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Plataforma:</span>
+                                        <span class="value" id="platform-value">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Arquitectura:</span>
+                                        <span class="value" id="platform-arch">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="languages-card">
+                                <h4>🌍 Languages</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Idioma Principal:</span>
+                                        <span class="value" id="lang-primary">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Total Idiomas:</span>
+                                        <span class="value" id="lang-count">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Patrón:</span>
+                                        <span class="value" id="lang-pattern">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="timezone-card">
+                                <h4>🕐 Timezone</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Zona Horaria:</span>
+                                        <span class="value" id="tz-name">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Offset:</span>
+                                        <span class="value" id="tz-offset">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">DST:</span>
+                                        <span class="value" id="tz-dst">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hardware Techniques -->
+                    <div class="technique-category">
+                        <h3>⚙️ Hardware Techniques (5/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="screen-card">
+                                <h4>🖥️ Screen Info</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Resolución:</span>
+                                        <span class="value" id="screen-resolution">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Disponible:</span>
+                                        <span class="value" id="screen-available">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Posición:</span>
+                                        <span class="value" id="screen-position">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Color Depth:</span>
+                                        <span class="value" id="screen-color">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Pixel Ratio:</span>
+                                        <span class="value" id="screen-pixel">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="hardware-card">
+                                <h4>🔧 Hardware Info</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">CPU Cores:</span>
+                                        <span class="value" id="hw-cpu">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Device Memory:</span>
+                                        <span class="value" id="hw-memory">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Performance Tier:</span>
+                                        <span class="value" id="hw-tier">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="touch-card">
+                                <h4>👆 Touch Support</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Max Touch Points:</span>
+                                        <span class="value" id="touch-points">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Primary Input:</span>
+                                        <span class="value" id="touch-input">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Form Factor:</span>
+                                        <span class="value" id="touch-factor">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="browser-card">
+                                <h4>🌐 Browser State</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Cookies:</span>
+                                        <span class="value" id="browser-cookies">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Do Not Track:</span>
+                                        <span class="value" id="browser-dnt">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Privacy Level:</span>
+                                        <span class="value" id="browser-privacy">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="keyboard-card">
+                                <h4>⌨️ Keyboard Layout</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Layout:</span>
+                                        <span class="value" id="keyboard-layout">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Region:</span>
+                                        <span class="value" id="keyboard-region">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rendering Techniques -->
+                    <div class="technique-category">
+                        <h3>🎨 Rendering Techniques (4/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="canvas-card">
+                                <h4>🖼️ Canvas Fingerprint</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Data Length:</span>
+                                        <span class="value" id="canvas-length">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Hash Preview:</span>
+                                        <span class="value hash-preview" id="canvas-hash">-</span>
+                                    </div>
+                                    <div class="canvas-preview">
+                                        <canvas id="canvas-preview" width="280" height="60"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="webgl-card">
+                                <h4>🔺 WebGL Fingerprint</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">GPU Renderer:</span>
+                                        <span class="value" id="webgl-renderer">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Vendor:</span>
+                                        <span class="value" id="webgl-vendor">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Extensions:</span>
+                                        <span class="value" id="webgl-extensions">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="font-card">
+                                <h4>🔠 Font Detection</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Font Count:</span>
+                                        <span class="value" id="font-count">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Installed Fonts:</span>
+                                        <span class="value" id="font-list">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">OS Hints:</span>
+                                        <span class="value" id="font-os-hints">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="css-media-card">
+                                <h4>📱 CSS Media Queries</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Matched Queries:</span>
+                                        <span class="value" id="css-media-count">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Device Type:</span>
+                                        <span class="value" id="css-media-device">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Color Scheme:</span>
+                                        <span class="value" id="css-media-colors">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Accessibility:</span>
+                                        <span class="value" id="css-media-accessibility">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Techniques -->
+                    <div class="technique-category">
+                        <h3>🔊 Audio Techniques (3/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="audio-context-card">
+                                <h4>🎵 Audio Context</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Sample Rate:</span>
+                                        <span class="value" id="audio-sample-rate">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Max Channels:</span>
+                                        <span class="value" id="audio-channels">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Context State:</span>
+                                        <span class="value" id="audio-state">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Fingerprint Hash:</span>
+                                        <span class="value hash-preview" id="audio-fingerprint">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="audio-processing-card">
+                                <h4>⚡ Audio Processing</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Sample Rates:</span>
+                                        <span class="value" id="audio-sample-rates">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Buffer Sizes:</span>
+                                        <span class="value" id="audio-buffers">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">AudioWorklet:</span>
+                                        <span class="value" id="audio-worklet">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Offline Context:</span>
+                                        <span class="value" id="audio-offline">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="audio-codecs-card">
+                                <h4>🎧 Audio Codecs</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Supported Codecs:</span>
+                                        <span class="value" id="audio-codecs-count">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Modern Codecs:</span>
+                                        <span class="value" id="audio-modern-codecs">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">MediaSource:</span>
+                                        <span class="value" id="audio-media-source">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Support Level:</span>
+                                        <span class="value" id="audio-support-level">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Network Techniques -->
+                    <div class="technique-category">
+                        <h3>🌐 Network Techniques (3/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="webrtc-card">
+                                <h4>🔗 WebRTC Fingerprint</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">ICE Candidates:</span>
+                                        <span class="value" id="webrtc-candidates">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Local IPs:</span>
+                                        <span class="value" id="webrtc-ips">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Connection Type:</span>
+                                        <span class="value" id="webrtc-connection">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Network Topology:</span>
+                                        <span class="value" id="webrtc-topology">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Media Devices:</span>
+                                        <span class="value" id="webrtc-media">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">NAT Type:</span>
+                                        <span class="value" id="webrtc-nat">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="connection-card">
+                                <h4>📡 Connection Info</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Connection Type:</span>
+                                        <span class="value" id="connection-type">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Effective Type:</span>
+                                        <span class="value" id="connection-effective">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Downlink:</span>
+                                        <span class="value" id="connection-downlink">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">RTT:</span>
+                                        <span class="value" id="connection-rtt">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Quality:</span>
+                                        <span class="value" id="connection-quality">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Save Data:</span>
+                                        <span class="value" id="connection-savedata">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="service-worker-card">
+                                <h4>⚙️ Service Worker API</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">PWA Usage:</span>
+                                        <span class="value" id="sw-pwa-usage">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Capabilities:</span>
+                                        <span class="value" id="sw-capabilities">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Restrictions:</span>
+                                        <span class="value" id="sw-restrictions">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label"></span>
+                                        <span class="value" id="sw-registration">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plugin Techniques -->
+                    <div class="technique-category">
+                        <h3>🔌 Plugin Techniques (2/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="plugin-detection-card">
+                                <h4>🔍 Plugin Detection</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Navigator Plugins:</span>
+                                        <span class="value" id="plugin-navigator-count">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">MIME Types:</span>
+                                        <span class="value" id="plugin-mime-count">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">ActiveX Support:</span>
+                                        <span class="value" id="plugin-activex">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Plugin Features:</span>
+                                        <span class="value" id="plugin-features">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Flash Support:</span>
+                                        <span class="value" id="plugin-flash">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Java Support:</span>
+                                        <span class="value" id="plugin-java">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="media-plugin-card">
+                                <h4>🎬 Media Plugin Support</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Video Codecs:</span>
+                                        <span class="value" id="plugin-video-codecs">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Audio Codecs:</span>
+                                        <span class="value" id="plugin-audio-codecs">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Legacy Plugins:</span>
+                                        <span class="value" id="plugin-legacy">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Modern APIs:</span>
+                                        <span class="value" id="plugin-modern-apis">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">MSE Support:</span>
+                                        <span class="value" id="plugin-mse">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">EME Support:</span>
+                                        <span class="value" id="plugin-eme">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Techniques -->
+                    <div class="technique-category">
+                        <h3>⚡ Performance Techniques (2/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="wasm-card">
+                                <h4>🔧 WebAssembly Performance</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Performance Class:</span>
+                                        <span class="value" id="wasm-performance-class">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Compile Speed:</span>
+                                        <span class="value" id="wasm-compile-speed">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Execution Speed:</span>
+                                        <span class="value" id="wasm-execution-speed">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Features Supported:</span>
+                                        <span class="value" id="wasm-features">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Engine Detected:</span>
+                                        <span class="value" id="wasm-engine">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="technique-card" id="intersection-card">
+                                <h4>👁️ Intersection Observer</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Browser Engine:</span>
+                                        <span class="value" id="intersection-engine">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Timing Precision:</span>
+                                        <span class="value" id="intersection-timing">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Performance:</span>
+                                        <span class="value" id="intersection-performance">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Threshold Behavior:</span>
+                                        <span class="value" id="intersection-thresholds">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Extensions Techniques -->
+                    <div class="technique-category">
+                        <h3>🧩 Extensions Techniques (1/24)</h3>
+                        <div class="technique-cards">
+                            <div class="technique-card" id="extensions-card">
+                                <h4>🔍 Chrome Extension Detection</h4>
+                                <div class="technique-data">
+                                    <div class="data-row">
+                                        <span class="label">Extensions Checked:</span>
+                                        <span class="value" id="extensions-checked">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Extensions Found:</span>
+                                        <span class="value" id="extensions-found">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Detection Rate:</span>
+                                        <span class="value" id="extensions-rate">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Execution Time:</span>
+                                        <span class="value" id="extensions-time">-</span>
+                                    </div>
+                                    <div class="data-row">
+                                        <span class="label">Privacy Preserved:</span>
+                                        <span class="value" id="extensions-privacy">-</span>
+                                    </div>
+                                    <div class="data-section">
+                                        <h5>🧩 Detected Extensions (Raw Names):</h5>
+                                        <div class="extensions-list" id="extensions-raw-list">
+                                            <div class="no-data">No extensions detected or technique not available</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JSON Display -->
+            <div class="section json-section" id="json-display" style="display: none;">
+                <h2>📄 Generated JSON (Sent to Server)</h2>
+                <div class="json-container">
+                    <div class="json-header">
+                        <button id="copy-json" class="btn btn-small">📋 Copy JSON</button>
+                        <button id="expand-json" class="btn btn-small">🔍 Expand All</button>
+                    </div>
+                    <pre id="json-content" class="json-content"></pre>
+                </div>
+            </div>
+
+            <!-- Results Display -->
+            <div class="section results-section" id="results" style="display: none;">
+                <h2>📊 Results</h2>
+                <div id="results-content"></div>
+            </div>
+
+            <!-- Server Response -->
+            <div class="section server-section" id="server-response" style="display: none;">
+                <h2>💾 Server Response</h2>
+                <div id="server-response-content"></div>
+                <div class="deletion-notice">
+                    <p>In case of wanting your user to be deleted, please send an email detailing your uuid to fingerprint.project.sup@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="demo.js"></script>
+</body>
+</html>
